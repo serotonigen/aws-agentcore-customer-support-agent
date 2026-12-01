@@ -230,7 +230,11 @@ class MemoryHook(HookProvider):
             if message["role"] == "assistant" and text and not agent_response:
                 agent_response = text
 
-            elif message["role"] == "user" and text:
+            elif (
+                message["role"] == "user"
+                and text.strip()
+                and not any("toolResult" in c for c in content)
+            ):
                 if not customer_query:
                     customer_query = text
                 break
@@ -418,7 +422,34 @@ print(json.dumps(result))
                 if result.get("isError"):
                     raise RuntimeError("Code execution failed.")
 
-                return json.dumps(result)
+                structured = result.get("structuredContent") or {}
+
+                if structured.get("exitCode", 0) != 0:
+                    raise RuntimeError("Code execution failed.")
+
+                output = structured.get("stdout")
+
+                if not output:
+                    output = "\n".join(
+                        item["text"]
+                        for item in result.get("content", [])
+                        if item.get("type") == "text"
+                    )
+
+                calculation = json.loads(output)
+
+                required_fields = {
+                    "points_redeemed",
+                    "tier_discount_pct",
+                    "final_total",
+                    "remaining_points"
+                }
+
+                if not isinstance(calculation, dict) or not required_fields.issubset(calculation):
+                    raise ValueError("Missing required calculation fields.")
+
+                calculation["calculation_mode"] = "code-interpreter"
+                return json.dumps(calculation)
 
         raise RuntimeError("No code execution result returned.")
 
@@ -436,11 +467,17 @@ print(json.dumps(result))
 
         return json.dumps({
             "calculation_mode": "tier-only fallback",
+            "original_total": float(order_total),
             "points_redeemed": 0,
+            "points_discount": 0.0,
             "tier_discount_pct": tier_rate * 100,
+            "tier_discount": round(order_total * tier_rate, 2),
             "final_total": final_total,
             "remaining_points": loyalty_points,
-            "total_savings": round(order_total - final_total, 2)
+            "total_savings": round(order_total - final_total, 2),
+            "points_earned": int(
+                final_total * {"standard": 1, "device": 2, "fresh": 5}.get(product_category, 1)
+            )
         })
 
 
@@ -509,6 +546,12 @@ Your responsibilities include:
 
 Use the appropriate tools before answering.
 Do not invent order details, refund confirmations or policies.
+For loyalty calculations, treat calculate_loyalty_discount
+as the authoritative source of all numerical results.
+Report its returned values exactly without recalculating them.
+The tier discount applies after points redemption, not to
+the original order total.
+Never override the calculator's final_total or total_savings.
 When processing a refund, retrieve the order details first
 to establish the correct refund amount.
 
