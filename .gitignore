@@ -1,0 +1,17 @@
+
+# Python environment and cache
+.venv/
+__pycache__/
+*.pyc
+
+# AWS deployment artefacts
+.bedrock_agentcore/
+.bedrock_agentcore.yaml
+*.zip
+
+# Credentials and local configuration
+.env
+.env.*
+.aws/
+*.pem
+*.key

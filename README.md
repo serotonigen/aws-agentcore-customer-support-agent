@@ -346,3 +346,43 @@ agentcore invoke '{"prompt": "Go to https://www.udacity.com and tell me the page
 - [Strands Agents Documentation](https://strandsagents.com)
 - [MCP Inspector](https://github.com/modelcontextprotocol/inspector)
 - [uv Package Manager](https://docs.astral.sh/uv/)
+
+## AWS Configuration
+
+The application requires the following environment variables:
+
+- GATEWAY_URL
+- KB_ID
+- MEMORY_ID
+
+Configure these using your own AWS resources before running or
+deploying the application. Local configuration is excluded from
+version control for security reasons.
+
+All six mandatory functional tests were successfully completed
+on AWS AgentCore before externalising the configuration.
+Additional browser verification was performed on the AWS homepage.
+
+See the evidence folder for test results and REFLECTION.md
+for the project reflection.
+
+
+## AWS Configuration
+
+The application requires the following environment variables:
+
+- GATEWAY_URL
+- KB_ID
+- MEMORY_ID
+
+Configure these using your own AWS resources before running or
+deploying the application. Local configuration is excluded from
+version control for security reasons.
+
+All six mandatory functional tests were successfully completed
+on AWS AgentCore before externalising the configuration.
+Additional browser verification was performed on the AWS homepage.
+
+See the evidence folder for test results and REFLECTION.md
+for the project reflection.
+
